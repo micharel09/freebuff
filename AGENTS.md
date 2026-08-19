@@ -33,3 +33,4 @@ Freebuff is the public, free coding agent built from the Codebuff agent framewor
 
 - `docs/agents-and-tools.md`
 - `docs/testing.md`
+- `docs/headless-mode.md` — headless mode (`-p/--prompt`), cách build binary, cách cập nhật khi upstream đổi (bắt buộc đọc khi sửa headless hoặc build Freebuff)
