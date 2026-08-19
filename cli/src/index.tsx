@@ -212,6 +212,7 @@ async function main(): Promise<void> {
     continueId,
     cwd,
     initialMode,
+    outputFormat,
   } = parseArgs()
 
   const isLoginCommand = command === 'login'
@@ -262,6 +263,19 @@ async function main(): Promise<void> {
 
   // Initialize skill registry (loads skills from .agents/skills)
   await initializeSkillRegistry()
+
+  // Headless mode: when a prompt is passed to the Freebuff CLI, run it
+  // non-interactively and print the result to stdout, then exit.
+  if (IS_FREEBUFF && initialPrompt) {
+    const { runHeadless } = await import('./headless')
+    const exitCode = await runHeadless({
+      prompt: initialPrompt,
+      outputFormat: outputFormat ?? 'text',
+      continueChat,
+      continueChatId: continueId,
+    })
+    process.exit(exitCode)
+  }
 
   // Handle publish command before rendering the app
   if (isPublishCommand) {

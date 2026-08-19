@@ -16,6 +16,8 @@ export type ParsedArgs = {
   continueId?: string | null
   cwd?: string
   initialMode?: AgentMode
+  /** Headless output format for Freebuff -p/--prompt runs. Defaults to 'text'. */
+  outputFormat?: 'text' | 'json'
 }
 
 export function loadPackageVersion(): string {
@@ -48,11 +50,20 @@ export function parseArgs({
   const program = new Command()
 
   if (isFreebuff) {
-    // Freebuff: simplified CLI - no prompt args, no agent override, no clear-logs
+    // Freebuff: simplified CLI - no agent override, no clear-logs
     program
       .name('freebuff')
       .description('Freebuff - Free AI coding assistant')
       .version(version, '-v, --version', 'Print the CLI version')
+      .option(
+        '-p, --prompt <prompt>',
+        'Run headless: send the prompt and print the result to stdout (instead of opening the interactive TUI)',
+      )
+      .option(
+        '--output-format <format>',
+        'Headless output format: text (default) or json',
+        'text',
+      )
       .option(
         '--continue [conversation-id]',
         'Continue from a previous conversation (optionally specify a conversation id)',
@@ -119,7 +130,13 @@ export function parseArgs({
   }
 
   return {
-    initialPrompt: !isFreebuff && args.length > 0 ? args.join(' ') : null,
+    initialPrompt: isFreebuff
+      ? typeof options.prompt === 'string' && options.prompt.trim().length > 0
+        ? options.prompt.trim()
+        : null
+      : args.length > 0
+        ? args.join(' ')
+        : null,
     command: args[0],
     agent: options.agent,
     clearLogs: options.clearLogs || false,
@@ -130,5 +147,9 @@ export function parseArgs({
         : null,
     cwd: options.cwd,
     initialMode,
+    outputFormat:
+      options.outputFormat === 'json' || options.outputFormat === 'text'
+        ? options.outputFormat
+        : 'text',
   }
 }
